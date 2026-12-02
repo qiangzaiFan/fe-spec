@@ -7,6 +7,7 @@ import npmType from '../utils/npm-type';
 import log from '../utils/log';
 import conflictResolve from '../utils/conflict-resolve';
 import generateTemplate from '../utils/generate-template';
+import configureHooks from '../utils/configure-hooks';
 import { PROJECT_TYPES, PKG_NAME } from '../utils/constants';
 import type { InitOptions, PKG } from '../types';
 
@@ -70,6 +71,7 @@ const chooseEnablePrettier = async (): Promise<boolean> => {
 };
 
 export default async (options: InitOptions) => {
+  step = 0;
   const cwd = options.cwd || process.cwd();
   const isTest = process.env.NODE_ENV === 'test';
   const checkVersionUpdate = options.checkVersionUpdate || false;
@@ -126,7 +128,12 @@ export default async (options: InitOptions) => {
     if (!disableNpmInstall) {
       log.info(`Step ${++step}. 安装依赖`);
       const npm = await npmType;
-      spawn.sync(npm, ['i', '-D', PKG_NAME], { stdio: 'inherit', cwd });
+      const hasHusky = Boolean((pkg.dependencies || {}).husky || (pkg.devDependencies || {}).husky);
+      const deps = hasHusky ? [PKG_NAME] : [PKG_NAME, 'husky@^8.0.3'];
+      const result = spawn.sync(npm, ['i', '-D', ...deps], { stdio: 'inherit', cwd });
+      if (result.error || result.status !== 0) {
+        throw result.error || new Error(`${npm} install 失败（退出码 ${result.status}）`);
+      }
       log.success(`Step ${step}. 安装依赖成功 :D`);
     }
   }
@@ -146,10 +153,7 @@ export default async (options: InitOptions) => {
 
   // 配置 commit 卡点
   log.info(`Step ${++step}. 配置 git commit 卡点`);
-  if (!pkg.husky) pkg.husky = {};
-  if (!pkg.husky.hooks) pkg.husky.hooks = {};
-  pkg.husky.hooks['pre-commit'] = `${PKG_NAME} commit-file-scan`;
-  pkg.husky.hooks['commit-msg'] = `${PKG_NAME} commit-msg-scan`;
+  configureHooks(cwd, pkg);
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
   log.success(`Step ${step}. 配置 git commit 卡点成功 :D`);
 

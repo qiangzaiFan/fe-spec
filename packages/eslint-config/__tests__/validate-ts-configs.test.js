@@ -230,6 +230,11 @@ describe('Validate TS configs', () => {
       overrideConfigFile: configPath,
       useEslintrc: false,
       ignore: false,
+      overrideConfig: {
+        parserOptions: {
+          project: path.join(__dirname, './fixtures/tsconfig.json'),
+        },
+      },
     });
 
     // 验证导出的 config 是否正常

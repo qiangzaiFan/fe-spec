@@ -15,5 +15,8 @@ exports.processors = {
       // As JS file
       return [`module.exports = ${text}`];
     },
+    postprocess(messages) {
+      return messages.reduce((all, group) => all.concat(group), []);
+    },
   },
 };

@@ -17,7 +17,7 @@ module.exports = {
     if (dangerousKeys.length === 0) {
       dangerousKeys = DEFAULT_DANGEROUS_KEYS;
     } else if (autoMerge) {
-      dangerousKeys = [...new Set(...DEFAULT_DANGEROUS_KEYS, ...dangerousKeys)];
+      dangerousKeys = [...new Set([...DEFAULT_DANGEROUS_KEYS, ...dangerousKeys])];
     }
     const reg = new RegExp(dangerousKeys.join('|'));
 

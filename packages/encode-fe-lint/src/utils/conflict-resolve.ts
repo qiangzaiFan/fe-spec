@@ -13,7 +13,6 @@ const packageNamesToRemove = [
   '@iceworks/spec',
   'babel-eslint',
   'eslint',
-  'husky',
   'markdownlint',
   'prettier',
   'stylelint',
@@ -100,8 +99,8 @@ export default async (cwd: string, rewriteConfig?: boolean) => {
       });
 
       if (!isOverWrite) process.exit(0);
-    } else if (!reWriteConfig) {
-      process.exit(0);
+    } else if (!rewriteConfig) {
+      throw new Error('存在冲突配置，已取消初始化');
     }
   }
 

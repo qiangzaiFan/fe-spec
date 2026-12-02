@@ -1,7 +1,7 @@
 module.exports = {
-  plugins: ['eslint-plugin-encode'],
+  plugins: ['encode'],
   rules: {
-    'eslint-plugin-encode/no-http-url': 'warn',
-    'eslint-plugin-encode/no-secret-info': 'error',
+    'encode/no-http-url': 'warn',
+    'encode/no-secret-info': 'error',
   },
 };

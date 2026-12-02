@@ -19,9 +19,9 @@ export const scan = async (options: ScanOptions) => {
   checking.start(`执行 ${PKG_NAME} 代码检查`);
 
   const report = await scanAction(options);
-  const { results, errorCount, warningCount } = report;
+  const { results, errorCount, warningCount, runErrors } = report;
   let type = 'succeed';
-  if (errorCount > 0) {
+  if (errorCount > 0 || runErrors.length > 0) {
     type = 'fail';
   } else if (warningCount > 0) {
     type = 'warn';
@@ -29,6 +29,7 @@ export const scan = async (options: ScanOptions) => {
 
   checking[type]();
   if (results.length > 0) printReport(results, false);
+  runErrors.forEach((error) => console.error(error));
 
   return report;
 };

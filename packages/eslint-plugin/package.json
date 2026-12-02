@@ -1,12 +1,13 @@
 {
   "name": "eslint-plugin-encode",
   "version": "1.0.8",
-  "description": "印客教育自定义eslint插件",
+  "description": "强仔教育自定义eslint插件",
   "scripts": {
     "test": "jest",
     "prepublishOnly": "npm run test"
   },
   "files": [
+    "index.js",
     "configs/",
     "rules/",
     "README.md"
@@ -16,7 +17,7 @@
     "eslint",
     "eslint-plugin"
   ],
-  "main": "src/index.js",
+  "main": "index.js",
   "author": "chenghuai",
   "homepage": "https://github.com/encode-studio-fe-web/fe-spec#readme",
   "license": "ISC",

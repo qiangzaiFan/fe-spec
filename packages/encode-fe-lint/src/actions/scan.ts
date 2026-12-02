@@ -18,7 +18,11 @@ export default async (options: ScanOptions): Promise<ScanReport> => {
 
   // prettier
   if (fix && config.enablePrettier !== false) {
-    await doPrettier(options);
+    try {
+      await doPrettier(options);
+    } catch (e) {
+      runErrors.push(e);
+    }
   }
 
   // eslint
@@ -53,8 +57,8 @@ export default async (options: ScanOptions): Promise<ScanReport> => {
 
   // 生成报告报告文件
   if (outputReport) {
-    const reportPath = path.resolve(process.cwd(), `./${PKG_NAME}-report.json`);
-    fs.outputFile(reportPath, JSON.stringify(results, null, 2), () => {});
+    const reportPath = path.resolve(cwd, `./${PKG_NAME}-report.json`);
+    await fs.outputFile(reportPath, JSON.stringify(results, null, 2));
   }
 
   return {

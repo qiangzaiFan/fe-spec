@@ -5,7 +5,6 @@ import ora from 'ora';
 import glob from 'glob';
 import { program } from 'commander';
 import spawn from 'cross-spawn';
-import { execSync } from 'child_process';
 import init from './actions/init';
 import scan from './actions/scan';
 import update from './actions/update';
@@ -32,14 +31,17 @@ const installDepsIfThereNo = async () => {
   if (!fs.existsSync(nodeModulesPath) && lintConfigFiles.length > 0) {
     const npm = await npmType;
     log.info(`使用项目 Lint 配置，检测到项目未安装依赖，将进行安装（执行 ${npm} install）`);
-    execSync(`cd ${cwd} && ${npm} i`);
+    const result = spawn.sync(npm, ['install'], { cwd, stdio: 'inherit' });
+    if (result.error || result.status !== 0) {
+      throw result.error || new Error(`${npm} install 失败（退出码 ${result.status}）`);
+    }
   }
 };
 
 program
   .version(PKG_VERSION)
   .description(
-    `${PKG_NAME} 是 印客学院前端编码规范工程化 的配套 Lint 工具，提供简单的 CLI 和 Node.js API，让项目能够一键接入、一键扫描、一键修复、一键升级，并为项目配置 git commit 卡点，降低项目实施规范的成本`,
+    `${PKG_NAME} 是 强仔前端编码规范工程化 的配套 Lint 工具，提供简单的 CLI 和 Node.js API，让项目能够一键接入、一键扫描、一键修复、一键升级，并为项目配置 git commit 卡点，降低项目实施规范的成本`,
   );
 
 program
@@ -82,6 +84,7 @@ program
     let type = 'succeed';
     if (runErrors.length > 0 || errorCount > 0) {
       type = 'fail';
+      process.exitCode = 1;
     } else if (warningCount > 0) {
       type = 'warn';
     }
@@ -90,17 +93,22 @@ program
     if (results.length > 0) printReport(results, false);
 
     // 输出 lint 运行错误
-    runErrors.forEach((e) => console.log(e));
+    runErrors.forEach((e) => console.error(e));
   });
 
 program
-  .command('commit-msg-scan')
+  .command('commit-msg-scan [file]')
   .description('commit message 检查: git commit 时对 commit message 进行检查')
-  .action(() => {
-    const result = spawn.sync('commitlint', ['-E', 'HUSKY_GIT_PARAMS'], { stdio: 'inherit' });
+  .action((file) => {
+    const args = file ? ['--edit', file] : ['-E', 'HUSKY_GIT_PARAMS'];
+    const result = spawn.sync(process.execPath, [require.resolve('@commitlint/cli/cli.js'), ...args], {
+      cwd,
+      stdio: 'inherit',
+    });
 
-    if (result.status !== 0) {
-      process.exit(result.status);
+    if (result.error || result.status !== 0) {
+      if (result.error) console.error(result.error);
+      process.exitCode = result.status || 1;
     }
   });
 
@@ -118,16 +126,17 @@ program
     const checking = ora();
     checking.start(`执行 ${PKG_NAME} 代码提交检查`);
 
-    const { results, errorCount, warningCount } = await scan({
+    const { results, errorCount, warningCount, runErrors } = await scan({
       cwd,
       include: cwd,
       quiet: !cmd.strict,
       files: await getCommitFiles(),
     });
 
-    if (errorCount > 0 || (cmd.strict && warningCount > 0)) {
+    if (runErrors.length > 0 || errorCount > 0 || (cmd.strict && warningCount > 0)) {
       checking.fail();
-      printReport(results, false);
+      if (results.length > 0) printReport(results, false);
+      runErrors.forEach((error) => console.error(error));
       process.exitCode = 1;
     } else {
       checking.succeed();
@@ -145,15 +154,21 @@ program
     const checking = ora();
     checking.start(`执行 ${PKG_NAME} 代码修复`);
 
-    const { results } = await scan({
+    const { results, errorCount, runErrors } = await scan({
       cwd,
       fix: true,
       include: cmd.include || cwd,
       ignore: cmd.ignore, // 对应 --no-ignore
     });
 
-    checking.succeed();
+    if (errorCount > 0 || runErrors.length > 0) {
+      checking.fail();
+      process.exitCode = 1;
+    } else {
+      checking.succeed();
+    }
     if (results.length > 0) printReport(results, true);
+    runErrors.forEach((error) => console.error(error));
   });
 
 program
@@ -161,4 +176,7 @@ program
   .description(`更新 ${PKG_NAME} 至最新版本`)
   .action(() => update(true));
 
-program.parse(process.argv);
+program.parseAsync(process.argv).catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

@@ -22,6 +22,16 @@ ruleTester.run('no-secret-info', rule, {
 
   invalid: [
     {
+      code: "var token = 'xxxx';",
+      options: [{ dangerousKeys: ['credential'] }],
+      errors: [{ messageId: 'noSecretInfo' }],
+    },
+    {
+      code: "var credential = 'xxxx';",
+      options: [{ dangerousKeys: ['credential'] }],
+      errors: [{ messageId: 'noSecretInfo' }],
+    },
+    {
       code: "var accessKeySecret = 'xxxx';",
       errors: [
         {

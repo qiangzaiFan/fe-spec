@@ -30,9 +30,9 @@ export function getESLintConfig(opts: ScanOptions, pkg: PKG, config: Config): ES
       lintConfig.useEslintrc = false;
       lintConfig.baseConfig = {
         extends: [
-          getESLintConfigType(cwd, pkg),
+          require.resolve(getESLintConfigType(cwd, pkg)),
           //  ESLint 不再管格式问题，直接使用 Prettier 进行格式化
-          ...(config.enablePrettier ? ['prettier'] : []),
+          ...(config.enablePrettier ? [require.resolve('eslint-config-prettier')] : []),
         ],
       };
     }
@@ -40,7 +40,7 @@ export function getESLintConfig(opts: ScanOptions, pkg: PKG, config: Config): ES
     // 根据扫描目录下有无lintignore文件，若无则使用默认的 ignore 配置
     const lintIgnoreFile = path.resolve(cwd, '.eslintignore');
     if (!fs.existsSync(lintIgnoreFile) && !pkg.eslintIgnore) {
-      lintConfig.ignorePath = path.resolve(__dirname, '../config/_eslintignore.ejs');
+      lintConfig.ignorePath = path.resolve(__dirname, '../../config/_eslintignore.ejs');
     }
   }
 

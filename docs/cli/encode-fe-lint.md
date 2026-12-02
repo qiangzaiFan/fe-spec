@@ -11,7 +11,7 @@ author:
 
 # encode-fe-lint
 
-`encode-fe-lint` 是[印客学院 前端编码规范工程化](https://encode-studio-fe-web.github.io/fe-spec/)的配套 Lint 工具，可以为项目一键接入规范、一键扫描和修复规范问题，保障项目的编码规范和代码质量。
+`encode-fe-lint` 是[强仔 前端编码规范工程化](https://encode-studio-fe-web.github.io/fe-spec/)的配套 Lint 工具，可以为项目一键接入规范、一键扫描和修复规范问题，保障项目的编码规范和代码质量。
 
 ## 背景
 
@@ -59,7 +59,7 @@ npm install encode-fe-lint -g
   - `.vscode/extensions.json`：写入规范相关的 [VSCode 插件推荐](https://code.visualstudio.com/docs/editor/extension-gallery#_workspace-recommended-extensions)，包括 `ESLint`、`stylelint`、`markdownlint`、`prettier` 等
   - `.vscode/settings.json`：写入规范相关的 [VSCode 设置](https://code.visualstudio.com/docs/getstarted/settings#_settings-file-locations)，设置 `ESLint` 和 `stylelint` 插件的 `validate` 及**保存时自动运行 fix**，如果选择使用 `Prettier`，会同时将 `prettier-vscode` 插件设置为各前端语言的 defaultFormatter，并配置**保存时自动格式化**
   - `encode-fe-lint.config.js`encode-fe-lint 包的一些配置，如启用的功能等
-- 配置 git commit 卡口：使用 [husky](https://www.npmjs.com/package/husky) 设置代码提交卡口，在 git commit 时会运行 `encode-fe-lint commit-file-scan` 和 `encode-fe-lint commit-msg-scan` 分别对提交文件和提交信息进行规范检查。`encode-fe-lint commit-file-scan` 默认仅对 error 问题卡口，如果你想对 warn 问题也卡口，可以增加 `--strict` 参数以开启严格模式
+- 配置 git commit 卡口：使用 [husky](https://www.npmjs.com/package/husky) 设置代码提交卡口，在 git commit 时会运行 `encode-fe-lint commit-file-scan` 和 `encode-fe-lint commit-msg-scan` 分别对提交文件和提交信息进行规范检查。新项目使用 Husky 8，已有项目保留其 Husky 版本和现有钩子。`encode-fe-lint commit-file-scan` 默认仅对 error 问题卡口，如果你想对 warn 问题也卡口，可以增加 `--strict` 参数以开启严格模式
 
 > 注 1：如果项目已经配置过 ESLint、stylelint 等 Linter，执行 `encode-fe-lint init` 将会提示存在冲突的依赖和配置，并在得到确认后进行覆盖：
 >
@@ -67,7 +67,7 @@ npm install encode-fe-lint -g
 
 #### `encode-fe-lint scan`：一键扫描
 
-在项目的根目录执行命令，即可扫描项目的规范问题：
+在项目的根目录执行命令，即可扫描项目的规范问题；发现 error 或扫描失败时返回非零退出码，适合用于 CI：
 
 支持下列参数：
 
@@ -78,7 +78,7 @@ npm install encode-fe-lint -g
 
 > 注 1：事实上，你可以在任意目录执行 `encode-fe-lint scan` `encode-fe-lint` 会根据文件类型、JSON 等特征嗅探项目类型。但我们还是推荐在执行过 `encode-fe-lint init` 的项目根目录执行 `encode-fe-lint scan`，以得到最准确的扫描结果。
 >
-> 注 2: `encode-fe-lint` 会根据项目内有无 eslint 和 stylelint 配置文件判断使用项目的配置文件还是 `encode-fe-lint` 默认配置进行扫描。若使用项目的，在未安装依赖时会帮其安装（执行 npm i）。若使用项目配置扫描失败，则使用默认配置扫描
+> 注 2: `encode-fe-lint` 会根据项目内有无 eslint 和 stylelint 配置文件判断使用项目的配置文件还是 `encode-fe-lint` 默认配置进行扫描。若使用项目的，在未安装依赖时会帮其安装（执行 npm i）。若项目配置无法加载，命令会报告错误并返回非零退出码
 
 #### `encode-fe-lint fix`：一键修复
 
@@ -89,7 +89,7 @@ npm install encode-fe-lint -g
 - `-i` `--include <dirpath>` 指定要进行修复扫描的目录
 - `--no-ignore` 忽略 eslint 的 ignore 配置文件和 ignore 规则
 
-注意请 review 下修复前后的代码，以免工具误修的情况。
+修复后仍有 error 或工具运行失败时，命令返回非零退出码。请检查修复前后的代码，以免工具误修。
 
 #### `encode-fe-lint commit-file-scan` 提交文件扫描
 
@@ -101,7 +101,7 @@ npm install encode-fe-lint -g
 
 #### `encode-fe-lint commit-msg-scan` 提交信息扫描
 
-git commit 时对 commit message 的格式进行扫描（使用 commitlint），需配合 [husky](https://www.npmjs.com/package/husky) 的 commit-msg 钩子使用。
+git commit 时对 commit message 的格式进行扫描（使用 commitlint），需配合 [husky](https://www.npmjs.com/package/husky) 的 commit-msg 钩子使用。Husky 5 及以上版本的钩子通过 `encode-fe-lint commit-msg-scan "$1"` 传入提交信息文件。
 
 ## Node.js API 使用
 
@@ -120,9 +120,11 @@ npm install encode-fe-lint --save
 示例：
 
 ```js
-(await encode) -
-  fe -
-  lint.init({
+const lint = require('encode-fe-lint');
+
+(async () => {
+  await lint.init({
+    cwd: process.cwd(),
     eslintType: 'react',
     enableESLint: true,
     enableStylelint: true,
@@ -130,6 +132,7 @@ npm install encode-fe-lint --save
     enablePrettier: true,
     disableNpmInstall: false,
   });
+})();
 ```
 
 config 参数如下：
@@ -146,10 +149,10 @@ config 参数如下：
 
 ##### ESLintType
 
-- `default`: JavaScript 项目（未使用 React 和 Vue 的 JS 项目）
+- `index`: JavaScript 项目（未使用 React 和 Vue 的 JS 项目）
 - `react`: JavaScript + React 项目
 - `vue`: JavaScript + Vue 项目
-- `typescript/default`: TypeScript 项目（未使用 React 和 Vue 的 TS 项目）
+- `typescript`: TypeScript 项目（未使用 React 和 Vue 的 TS 项目）
 - `typescript/react`: TypeScript + React 项目
 - `typescript/vue`: TypeScript + Vue 项目
 - `es5`: ES5 及之前版本的 JavaScript 老项目
