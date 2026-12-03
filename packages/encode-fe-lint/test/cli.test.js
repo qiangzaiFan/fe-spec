@@ -28,6 +28,44 @@ test('--version should output the package version', async () => {
   expect(result.stdout).toBe(packageJson.version);
 });
 
+test('a scoped package keeps the executable, config, report, and hook names usable', async () => {
+  const scopedRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'scoped-lint-test-'));
+  const toolRoot = path.resolve(__dirname, '..');
+  try {
+    fs.copySync(path.join(toolRoot, 'lib'), path.join(scopedRoot, 'lib'));
+    fs.outputJsonSync(path.join(scopedRoot, 'package.json'), { ...packageJson, name: '@example/encode-fe-lint' });
+    fs.symlinkSync(path.join(toolRoot, 'node_modules'), path.join(scopedRoot, 'node_modules'), 'dir');
+    const scoped = require(path.join(scopedRoot, 'lib'));
+    await scoped.init({
+      cwd: project,
+      eslintType: 'index',
+      enableESLint: false,
+      enableStylelint: false,
+      enableMarkdownlint: false,
+      enablePrettier: false,
+      disableNpmInstall: true,
+    });
+    const pkg = fs.readJsonSync(path.join(project, 'package.json'));
+    expect(pkg.scripts['encode-fe-lint-scan']).toBe('encode-fe-lint scan');
+    expect(fs.readFileSync(path.join(project, '.husky/pre-commit'), 'utf8')).toContain(
+      './node_modules/.bin/encode-fe-lint commit-file-scan',
+    );
+    fs.outputFileSync(path.join(project, 'bad.js'), 'var unused = 1\n');
+    const report = await scoped.scan({ cwd: project, include: project, outputReport: true });
+    expect(report.runErrors).toEqual([]);
+    expect(report.errorCount).toBe(0);
+    expect(fs.existsSync(path.join(project, 'encode-fe-lint-report.json'))).toBe(true);
+    const vscode = await execa('node', [path.join(scopedRoot, 'lib/cli.js'), 'init', '--vscode'], {
+      cwd: project,
+      reject: false,
+    });
+    expect(vscode.exitCode).toBe(0);
+    expect(fs.existsSync(path.join(project, '.vscode/settings.json'))).toBe(true);
+  } finally {
+    fs.removeSync(scopedRoot);
+  }
+});
+
 test('scan uses bundled defaults, respects --include and fails on errors', async () => {
   fs.outputFileSync(path.join(project, 'src', 'bad.js'), 'var unused = 1\n');
   fs.outputFileSync(path.join(project, 'outside', 'other.js'), 'var other = 1\n');
@@ -85,7 +123,7 @@ test('commit-file-scan fails when the linter cannot load its configuration', asy
 
 test('commit-msg-scan accepts a Git hook message file', async () => {
   await execa('git', ['init', '-q'], { cwd: project });
-  const config = require.resolve('commitlint-config-encode');
+  const config = require.resolve('@qiangzaifan/commitlint-config-encode');
   fs.outputFileSync(
     path.join(project, 'commitlint.config.js'),
     `module.exports = { extends: [${JSON.stringify(config)}] };\n`,

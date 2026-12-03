@@ -1,6 +1,6 @@
 {
-  "name": "stylelint-config-encode",
-  "version": "1.0.9",
+  "name": "@qiangzaifan/stylelint-config-encode",
+  "version": "1.0.0",
   "description": "强仔 CSS规范",
   "main": "index.js",
   "keywords": [
@@ -12,8 +12,8 @@
     "test": "jest"
   },
   "author": "chenghuai",
-  "homepage": "https://github.com/encode-studio-fe-web/fe-spec#readme",
-  "license": "ISC",
+  "homepage": "https://github.com/qiangzaiFan/fe-spec-project#readme",
+  "license": "MIT",
   "peerDependencies": {
     "stylelint": ">=8.3.0",
     "stylelint-scss": ">=2.0.0"
@@ -25,9 +25,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/encode-studio-fe-web/fe-spec.git"
+    "url": "git+https://github.com/qiangzaiFan/fe-spec-project.git"
   },
   "bugs": {
-    "url": "https://github.com/encode-studio-fe-web/fe-spec/issues"
-  }
+    "url": "https://github.com/qiangzaiFan/fe-spec-project/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "files": [
+    "index.js"
+  ]
 }

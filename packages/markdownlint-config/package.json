@@ -1,6 +1,6 @@
 {
-  "name": "markdownlint-config-encode",
-  "version": "1.0.8",
+  "name": "@qiangzaifan/markdownlint-config-encode",
+  "version": "1.0.0",
   "main": "index.json",
   "description": "强仔 文档规范",
   "keywords": [
@@ -9,16 +9,20 @@
     "lint"
   ],
   "author": "chenghuai",
-  "homepage": "https://github.com/encode-studio-fe-web/fe-spec#readme",
-  "license": "ISC",
+  "homepage": "https://github.com/qiangzaiFan/fe-spec-project#readme",
+  "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/encode-studio-fe-web/fe-spec.git"
+    "url": "git+https://github.com/qiangzaiFan/fe-spec-project.git"
   },
   "bugs": {
-    "url": "https://github.com/encode-studio-fe-web/fe-spec/issues"
+    "url": "https://github.com/qiangzaiFan/fe-spec-project/issues"
   },
   "peerDependencies": {
     "markdownlint": "^0.28.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

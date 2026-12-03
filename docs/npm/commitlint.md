@@ -1,5 +1,5 @@
 ---
-title: commitlint-config-encode
+title: "@qiangzaifan/commitlint-config-encode"
 categories:
   - 工程规范
 tags:
@@ -9,7 +9,7 @@ author:
   link: https://github.com/encode-studio-fe-web/fe-spec
 ---
 
-# commitlint-config-encode
+# @qiangzaifan/commitlint-config-encode
 
 :::tip
 强仔 Git 规范
@@ -22,7 +22,7 @@ author:
 使用时，需要安装 [@commitlint/cli](https://www.npmjs.com/package/@commitlint/cli)：
 
 ```bash
-npm install commitlint-config-encode @commitlint/cli --save-dev
+npm install @qiangzaifan/commitlint-config-encode @commitlint/cli --save-dev
 ```
 
 ## 使用
@@ -31,7 +31,7 @@ npm install commitlint-config-encode @commitlint/cli --save-dev
 
 ```javascript
 module.exports = {
-  extends: ['encode'],
+  extends: ['@qiangzaifan/commitlint-config-encode'],
 };
 ```
 

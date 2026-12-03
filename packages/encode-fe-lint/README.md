@@ -8,10 +8,10 @@
 
 | 规范                                                              | Lint 工具                                                  | npm 包                                                                                 |
 | ----------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| JavaScript 编码规范 <br/> TypeScript 编码规范 <br/> Node 编码规范 | [ESLint](https://eslint.org/)                              | [eslint-config-encode](https://www.npmjs.com/package/eslint-config-encode)             |
-| CSS 编码规范                                                      | [stylelint](https://stylelint.io/)                         | [stylelint-config-encode](https://www.npmjs.com/package/stylelint-config-encode) |
-| Git 规范                                                          | [commitlint](https://commitlint.js.org/#/)                 | [commitlint-config-encode](https://www.npmjs.com/package/commitlint-config-encode)     |
-| 文档规范                                                          | [markdownlint](https://github.com/DavidAnson/markdownlint) | [markdownlint-config-encode](https://www.npmjs.com/package/markdownlint-config-encode) |
+| JavaScript 编码规范 <br/> TypeScript 编码规范 <br/> Node 编码规范 | [ESLint](https://eslint.org/)                              | [@qiangzaifan/eslint-config-encode](https://www.npmjs.com/package/@qiangzaifan/eslint-config-encode)             |
+| CSS 编码规范                                                      | [stylelint](https://stylelint.io/)                         | [@qiangzaifan/stylelint-config-encode](https://www.npmjs.com/package/@qiangzaifan/stylelint-config-encode) |
+| Git 规范                                                          | [commitlint](https://commitlint.js.org/#/)                 | [@qiangzaifan/commitlint-config-encode](https://www.npmjs.com/package/@qiangzaifan/commitlint-config-encode)     |
+| 文档规范                                                          | [markdownlint](https://github.com/DavidAnson/markdownlint) | [@qiangzaifan/markdownlint-config-encode](https://www.npmjs.com/package/@qiangzaifan/markdownlint-config-encode) |
 
 可以看到这些 `Linter` 和规则包众多且零散，全部安装它们会给项目增加十几个依赖，接入和升级成本都比较高。
 
@@ -24,7 +24,7 @@
 在终端执行：
 
 ```bash
-npm install encode-fe-lint -g
+npm install @qiangzaifan/encode-fe-lint -g
 ```
 
 安装完成后，可执行 `encode-fe-lint -h` 以验证安装成功。
@@ -37,11 +37,11 @@ npm install encode-fe-lint -g
 
 具体会做以下事情：
 
-- 安装各种依赖：包括 `Linter` 依赖，如 [ESLint](https://eslint.org/)、[stylelint](https://stylelint.io/)、[commitlint](https://commitlint.js.org/#/)、[markdownlint](https://github.com/DavidAnson/markdownlint) 等；配置依赖，如 [eslint-config-encode](https://www.npmjs.com/package/eslint-config-encode)、[stylelint-config-encode](https://www.npmjs.com/package/stylelint-config-encode)、[commitlint-config-encode](https://www.npmjs.com/package/commitlint-config-encode)、[markdownlint-config-encode](https://www.npmjs.com/package/markdownlint-config-encode) 等
+- 安装各种依赖：包括 `Linter` 依赖，如 [ESLint](https://eslint.org/)、[stylelint](https://stylelint.io/)、[commitlint](https://commitlint.js.org/#/)、[markdownlint](https://github.com/DavidAnson/markdownlint) 等；配置依赖，如 [@qiangzaifan/eslint-config-encode](https://www.npmjs.com/package/@qiangzaifan/eslint-config-encode)、[@qiangzaifan/stylelint-config-encode](https://www.npmjs.com/package/@qiangzaifan/stylelint-config-encode)、[@qiangzaifan/commitlint-config-encode](https://www.npmjs.com/package/@qiangzaifan/commitlint-config-encode)、[@qiangzaifan/markdownlint-config-encode](https://www.npmjs.com/package/@qiangzaifan/markdownlint-config-encode) 等
 - 写入各种配置文件，包括：
-  - `.eslintrc.js`、`.eslintignore`：ESLint 配置（继承 `eslint-config-encode`）及黑名单文件
-  - `.stylelintrc.js`、`.stylelintignore`：stylelint 配置（继承 `stylelint-config-encode`）及黑名单文件
-  - `commitlint.config.js`：commitlint 配置（继承 `commitlint-config-encode`）
+  - `.eslintrc.js`、`.eslintignore`：ESLint 配置（继承 `@qiangzaifan/eslint-config-encode`）及黑名单文件
+  - `.stylelintrc.js`、`.stylelintignore`：stylelint 配置（继承 `@qiangzaifan/stylelint-config-encode`）及黑名单文件
+  - `commitlint.config.js`：commitlint 配置（继承 `@qiangzaifan/commitlint-config-encode`）
   - `.markdownlint.json`、`.markdownlintignore`：`markdownlint` 配置及黑名单文件
   - `.prettierrc.js`：符合规范的 [Prettier 配置](https://prettier.io/docs/en/configuration.html)
   - `.editorconfig`：符合规范的 [editorconfig](https://editorconfig.org/)
@@ -97,7 +97,7 @@ git commit 时对 commit message 的格式进行扫描（使用 commitlint），
 ### 安装
 
 ```bash
-npm install encode-fe-lint --save
+npm install @qiangzaifan/encode-fe-lint --save
 ```
 
 ### API
@@ -109,7 +109,7 @@ npm install encode-fe-lint --save
 示例：
 
 ```js
-const lint = require('encode-fe-lint');
+const lint = require('@qiangzaifan/encode-fe-lint');
 
 (async () => {
   await lint.init({

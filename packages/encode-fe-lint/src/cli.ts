@@ -13,7 +13,7 @@ import printReport from './utils/print-report';
 import npmType from './utils/npm-type';
 import { getCommitFiles, getAmendFiles } from './utils/git';
 import generateTemplate from './utils/generate-template';
-import { PKG_NAME, PKG_VERSION } from './utils/constants';
+import { BIN_NAME, PKG_NAME, PKG_VERSION } from './utils/constants';
 
 const cwd = process.cwd();
 
@@ -50,7 +50,7 @@ program
   .option('--vscode', '写入.vscode/setting.json配置')
   .action(async (cmd) => {
     if (cmd.vscode) {
-      const configPath = path.resolve(cwd, `${PKG_NAME}.config.js`);
+      const configPath = path.resolve(cwd, `${BIN_NAME}.config.js`);
       generateTemplate(cwd, require(configPath), true);
     } else {
       await init({

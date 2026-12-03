@@ -8,7 +8,7 @@ import log from '../utils/log';
 import conflictResolve from '../utils/conflict-resolve';
 import generateTemplate from '../utils/generate-template';
 import configureHooks from '../utils/configure-hooks';
-import { PROJECT_TYPES, PKG_NAME } from '../utils/constants';
+import { PROJECT_TYPES, PKG_NAME, BIN_NAME } from '../utils/constants';
 import type { InitOptions, PKG } from '../types';
 
 let step = 0;
@@ -144,11 +144,11 @@ export default async (options: InitOptions) => {
   if (!pkg.scripts) {
     pkg.scripts = {};
   }
-  if (!pkg.scripts[`${PKG_NAME}-scan`]) {
-    pkg.scripts[`${PKG_NAME}-scan`] = `${PKG_NAME} scan`;
+  if (!pkg.scripts[`${BIN_NAME}-scan`]) {
+    pkg.scripts[`${BIN_NAME}-scan`] = `${BIN_NAME} scan`;
   }
-  if (!pkg.scripts[`${PKG_NAME}-fix`]) {
-    pkg.scripts[`${PKG_NAME}-fix`] = `${PKG_NAME} fix`;
+  if (!pkg.scripts[`${BIN_NAME}-fix`]) {
+    pkg.scripts[`${BIN_NAME}-fix`] = `${BIN_NAME} fix`;
   }
 
   // 配置 commit 卡点

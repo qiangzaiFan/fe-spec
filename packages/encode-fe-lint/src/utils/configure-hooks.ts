@@ -3,7 +3,7 @@ import fs from 'fs-extra';
 import spawn from 'cross-spawn';
 import type { PKG } from '../types';
 import log from './log';
-import { PKG_NAME } from './constants';
+import { BIN_NAME } from './constants';
 
 const appendCommand = (existing: string = '', command: string): string => {
   if (existing.includes(command)) return existing;
@@ -36,8 +36,8 @@ export default (cwd: string, pkg: PKG): void => {
   if (major < 5) {
     if (!pkg.husky) pkg.husky = {};
     if (!pkg.husky.hooks) pkg.husky.hooks = {};
-    pkg.husky.hooks['pre-commit'] = appendCommand(pkg.husky.hooks['pre-commit'], `${PKG_NAME} commit-file-scan`);
-    pkg.husky.hooks['commit-msg'] = appendCommand(pkg.husky.hooks['commit-msg'], `${PKG_NAME} commit-msg-scan`);
+    pkg.husky.hooks['pre-commit'] = appendCommand(pkg.husky.hooks['pre-commit'], `${BIN_NAME} commit-file-scan`);
+    pkg.husky.hooks['commit-msg'] = appendCommand(pkg.husky.hooks['commit-msg'], `${BIN_NAME} commit-msg-scan`);
     return;
   }
 
@@ -50,7 +50,7 @@ export default (cwd: string, pkg: PKG): void => {
     pkg.scripts.prepare = appendCommand(pkg.scripts.prepare, install);
   }
 
-  const command = `./node_modules/.bin/${PKG_NAME}`;
+  const command = `./node_modules/.bin/${BIN_NAME}`;
   writeHook(cwd, 'pre-commit', `${command} commit-file-scan`, major);
   writeHook(cwd, 'commit-msg', `${command} commit-msg-scan "$1"`, major);
 

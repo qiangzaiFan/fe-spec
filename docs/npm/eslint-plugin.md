@@ -1,5 +1,5 @@
 ---
-title: eslint-plugin-encode
+title: "@qiangzaifan/eslint-plugin-encode"
 categories:
   - 工程规范
 tags:
@@ -9,12 +9,12 @@ author:
   link: https://github.com/encode-studio-fe-web/fe-spec
 ---
 
-# eslint-plugin-encode
+# @qiangzaifan/eslint-plugin-encode
 
 除了本包，你需要同时安装 [ESlint](https://eslint.org/)
 
 ```shell
-$ npm install eslint-plugin-encode eslint --save-dev
+$ npm install @qiangzaifan/eslint-plugin-encode eslint --save-dev
 ```
 
 ## 使用
@@ -24,9 +24,9 @@ $ npm install eslint-plugin-encode eslint --save-dev
 ```js
 // .eslintrc.js
 module.exports = {
-  plugin: ['eslint-plugin-encode'],
+  plugins: ['@qiangzaifan/encode'],
   rules: {
-    'eslint-plugin-encode/no-secret-info': 'error',
+    '@qiangzaifan/encode/no-secret-info': 'error',
   },
 };
 ```
@@ -36,7 +36,7 @@ module.exports = {
 ```js
 // .eslintrc.js
 module.exports = {
-  extends: 'plugin:eslint-plugin-encode/recommended',
+  extends: 'plugin:@qiangzaifan/encode/recommended',
 };
 ```
 

@@ -1,7 +1,7 @@
 module.exports = {
-  plugins: ['encode'],
+  plugins: ['@qiangzaifan/encode'],
   rules: {
-    'encode/no-http-url': 'warn',
-    'encode/no-secret-info': 'error',
+    '@qiangzaifan/encode/no-http-url': 'warn',
+    '@qiangzaifan/encode/no-secret-info': 'error',
   },
 };

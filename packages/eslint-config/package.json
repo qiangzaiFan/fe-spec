@@ -1,6 +1,6 @@
 {
-  "name": "eslint-config-encode",
-  "version": "1.0.8",
+  "name": "@qiangzaifan/eslint-config-encode",
+  "version": "1.0.0",
   "main": "index.js",
   "description": "强仔 JavaScript TypeScript Node 规范",
   "keywords": [
@@ -16,14 +16,14 @@
     "print-config": "eslint --print-config ./index.js > ./print-config.json"
   },
   "author": "chenghuai",
-  "homepage": "https://github.com/encode-studio-fe-web/fe-spec#readme",
-  "license": "ISC",
+  "homepage": "https://github.com/qiangzaiFan/fe-spec-project#readme",
+  "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/encode-studio-fe-web/fe-spec.git"
+    "url": "git+https://github.com/qiangzaiFan/fe-spec-project.git"
   },
   "bugs": {
-    "url": "https://github.com/encode-studio-fe-web/fe-spec/issues"
+    "url": "https://github.com/qiangzaiFan/fe-spec-project/issues"
   },
   "devDependencies": {
     "@babel/core": "^7.16.0",
@@ -44,5 +44,15 @@
     "mocha": "^8.2.1",
     "typescript": "^4.1.2",
     "vue-eslint-parser": "^7.3.0"
-  }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "files": [
+    "*.js",
+    "essential/",
+    "rules/",
+    "typescript/"
+  ]
 }

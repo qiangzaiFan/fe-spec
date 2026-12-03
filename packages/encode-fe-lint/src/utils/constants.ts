@@ -16,6 +16,9 @@ export enum UNICODE {
  */
 export const PKG_NAME: string = pkg.name;
 
+/** 命令和配置文件使用不含 npm 命名空间的名称。 */
+export const BIN_NAME: string = PKG_NAME.split('/').pop();
+
 /**
  * 包版本号
  */

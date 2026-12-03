@@ -24,9 +24,9 @@ test('the npm package contains its entry point', () => {
 test('the recommended configuration loads the custom rules', async () => {
   const eslint = new ESLint({
     useEslintrc: false,
-    plugins: { encode: plugin },
-    overrideConfig: { extends: ['plugin:encode/recommended'] },
+    plugins: { '@qiangzaifan/encode': plugin },
+    overrideConfig: { extends: ['plugin:@qiangzaifan/encode/recommended'] },
   });
   const [result] = await eslint.lintText('var password = "example";');
-  expect(result.messages.some((message) => message.ruleId === 'encode/no-secret-info')).toBe(true);
+  expect(result.messages.some((message) => message.ruleId === '@qiangzaifan/encode/no-secret-info')).toBe(true);
 });
