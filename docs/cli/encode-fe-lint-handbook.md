@@ -1,0 +1,423 @@
+---
+title: 手写 encode-fe-lint：学习路线与第一阶段
+categories:
+  - 脚手架规范
+tags:
+  - 手写实践
+  - TypeScript
+  - Node.js
+---
+
+# 手写 encode-fe-lint：学习路线与第一阶段
+
+这份文档适合会基本 JavaScript，但对 Node.js 工具开发、命令行程序、TypeScript 编译和各种 Lint 工具还不熟悉的同学。
+
+练习方式是：**每次手写一个小功能，理解它为什么存在，运行验证，再增加下一层功能。**
+
+第一阶段的目标是让自己写的程序运行起来，并接收终端参数。完成后，再逐步接入命令解析、代码检查、配置生成和 Git 提交检查。
+
+## 一、先理解这个包在做什么
+
+`encode-fe-lint` 的主要工作，是把 ESLint 等工具组织起来，提供统一的命令和配置。其中的代码检查能力主要来自这些工具。
+
+| 工具 | 主要负责什么 |
+| --- | --- |
+| ESLint | 检查 JavaScript、TypeScript 等代码，具体支持取决于配置和插件 |
+| Stylelint | 检查 CSS 等样式代码 |
+| Markdownlint | 检查 Markdown 文档 |
+| Prettier | 格式化代码 |
+| Commitlint | 检查 Git 提交信息的格式 |
+| Husky | 配置 Git 钩子，在提交等时机运行检查命令 |
+
+例如，原包的扫描命令是：
+
+```bash
+encode-fe-lint scan
+```
+
+主要经过以下流程：
+
+```text
+接收 scan 命令
+    ↓
+读取项目配置，确定要检查哪些文件
+    ↓
+调用 ESLint、Stylelint、Markdownlint
+    ↓
+整理检查结果
+    ↓
+输出报告，设置命令退出码
+```
+
+退出码是程序结束时返回给终端的数字。通常 `0` 表示成功，非 `0` 表示失败，Git 钩子和 CI 可以据此判断检查是否通过。
+
+原包在修复模式下还会按配置调用 Prettier。学习时，我们先接通一条最小的检查流程，再增加其他工具。
+
+## 二、按什么顺序手写
+
+按功能之间的依赖顺序复刻。原包的 `init` 涉及交互、模板、安装依赖和 Git 钩子，适合放在后面。
+
+| 阶段 | 亲手完成的功能 | 这一阶段理解什么 |
+| --- | --- | --- |
+| 1 | 让一个最小程序运行起来 | Node.js、TypeScript 编译、命令参数 |
+| 2 | 支持 `scan`、`fix` 和帮助信息 | Commander 如何解析命令 |
+| 3 | 用 ESLint 检查一个 JS 文件 | 如何在代码中调用检查工具 |
+| 4 | 扫描目录、自动修复、输出结果 | 文件匹配、异步操作、退出码 |
+| 5 | 读取项目配置，接入其他检查工具 | 默认配置、配置覆盖、统一结果格式 |
+| 6 | 实现 `init` | Inquirer 提问、EJS 模板、文件写入 |
+| 7 | 接入 Git 提交检查，整理 npm 包 | Husky、子进程、`bin` 和 `main` |
+
+每一阶段都应该有一个能够独立运行的结果。遇到陌生概念时，先理解当前用到的部分。
+
+本篇展开第一阶段；阶段 2 至阶段 7 是后续学习路线。
+
+## 三、需要时去哪里对照源码
+
+以下链接都指向当前仓库中的源码，可以在完成对应功能后对照阅读。
+
+| 想理解什么 | 对照源码 |
+| --- | --- |
+| npm 包如何声明入口和命令 | [package.json](../../packages/encode-fe-lint/package.json) |
+| TypeScript 如何编译 | [tsconfig.json](../../packages/encode-fe-lint/tsconfig.json) |
+| 终端命令如何调用不同功能 | [src/cli.ts](../../packages/encode-fe-lint/src/cli.ts) |
+| 扫描流程如何组织 | [src/actions/scan.ts](../../packages/encode-fe-lint/src/actions/scan.ts) |
+| 如何调用 ESLint | [src/lints/eslint/doEslint.ts](../../packages/encode-fe-lint/src/lints/eslint/doEslint.ts) |
+| 初始化过程如何组织 | [src/actions/init.ts](../../packages/encode-fe-lint/src/actions/init.ts) |
+| 如何生成配置文件 | [src/utils/generate-template.ts](../../packages/encode-fe-lint/src/utils/generate-template.ts) |
+| 如何配置 Git 钩子 | [src/utils/configure-hooks.ts](../../packages/encode-fe-lint/src/utils/configure-hooks.ts) |
+| 如何提供给其他 JavaScript 程序调用 | [src/index.ts](../../packages/encode-fe-lint/src/index.ts) |
+
+原包采用 TypeScript 和 CommonJS，并使用 ESLint 8 等版本的工具。练习也沿用 TypeScript 和 CommonJS；后续接入 ESLint 时按原包的版本体系学习，方便对照其 API 和配置格式。
+
+## 四、第一阶段：让自己的程序运行起来
+
+### 1. 确认开发环境
+
+本练习以 Node.js 22 和 pnpm 为例，目录和文件操作命令按 macOS/Linux 终端编写。先在终端确认它们可以运行：
+
+```bash
+node -v
+pnpm -v
+```
+
+Node.js 负责运行 JavaScript，pnpm 负责安装依赖和执行 `package.json` 中的脚本。
+
+下面的步骤按顺序执行。命令执行失败时，先根据报错解决当前问题，成功后再继续下一步。
+
+### 2. 用命令初始化练习项目
+
+第一次练习时，在 `fe-spec-project` 仓库根目录的终端执行下面的命令。如果之前已经完成本步骤，进入已有的 `my-fe-lint` 目录，核对文件后从第 3 步继续，跳过 `pnpm init`。
+
+```bash
+mkdir -p ../my-fe-lint
+cd ../my-fe-lint
+pnpm init
+mkdir -p src
+touch src/cli.ts
+```
+
+逐条理解这些命令：
+
+- `mkdir -p ../my-fe-lint`：在原仓库旁边创建练习目录，`..` 表示上一级目录。
+- `cd ../my-fe-lint`：进入练习目录。
+- `pnpm init`：初始化 npm 项目，在当前目录生成 `package.json`。
+- `mkdir -p src`：创建源码目录。
+- `touch src/cli.ts`：创建一个空的命令行入口文件，稍后再写代码。
+
+后面的命令都在 `my-fe-lint` 中执行，文件也都写在这个目录里。
+
+切换目录后，可以执行 `pwd` 确认当前位置，并再次执行 `node -v`、`pnpm -v`，确认练习目录中使用的开发环境。
+
+执行后，目录结构应该是：
+
+```text
+my-fe-lint/
+├── package.json
+└── src/
+    └── cli.ts
+```
+
+`tsconfig.json` 会在安装 TypeScript 后，通过第 5 步的命令生成。接下来逐步修改配置、编写入口代码。
+
+### 3. 调整生成的 package.json
+
+打开 `pnpm init` 生成的 `package.json`，把内容调整为：
+
+```json
+{
+  "name": "my-fe-lint",
+  "version": "0.0.1",
+  "private": true,
+  "type": "commonjs",
+  "bin": {
+    "my-fe-lint": "./lib/cli.js"
+  },
+  "scripts": {
+    "build": "tsc"
+  }
+}
+```
+
+先理解这些字段：
+
+| 字段 | 作用 |
+| --- | --- |
+| `name` | npm 包的名字 |
+| `version` | 当前包的版本 |
+| `private` | 设为 `true` 后，npm 会阻止发布这个练习包 |
+| `type` | 声明生成的 JavaScript 使用 CommonJS 模块格式，与原包保持一致 |
+| `bin` | 声明安装或链接这个包后，`my-fe-lint` 命令应该执行哪个文件 |
+| `scripts.build` | 执行 `pnpm build` 时，运行 TypeScript 编译器 `tsc` |
+
+**写了 `bin`，终端里还不能立即使用 `my-fe-lint` 命令。** 它只是声明命令和文件的对应关系，后面学习本地链接时再让它生效。
+
+这里的 `lib/cli.js` 暂时不存在，会在编译时生成。
+
+### 4. 安装编译依赖
+
+执行：
+
+```bash
+pnpm add -D typescript@5 @types/node@22
+```
+
+逐项理解：
+
+- `add`：安装依赖，并写入 `package.json`。
+- `-D`：把依赖记录到 `devDependencies`，表示开发这个包时需要它们。
+- `typescript@5`：安装 TypeScript 5 系列，提供把 `.ts` 编译为 `.js` 的 `tsc` 命令。
+- `@types/node@22`：提供 Node.js 22 的类型声明，让 TypeScript 认识 `process` 等 Node.js 对象。
+
+`@types/node` 只提供类型信息，真正运行代码的是 Node.js。
+
+安装后会出现 `node_modules`、`pnpm-lock.yaml`，并且 `package.json` 中会新增 `devDependencies`。保留这些自动生成的内容。
+
+通过 `pnpm build` 执行脚本时，pnpm 会把当前项目依赖提供的命令加入查找范围，因此可以直接找到本地安装的 `tsc`。
+
+### 5. 初始化并调整 tsconfig.json
+
+安装 TypeScript 后，执行下面的命令。如果当前目录已经有 `tsconfig.json`，跳过这条初始化命令，直接核对后面的配置。
+
+```bash
+pnpm exec tsc --init
+```
+
+`pnpm exec` 用来运行当前项目依赖提供的命令。这里执行 TypeScript 的 `tsc --init`，在当前目录生成 `tsconfig.json`。
+
+生成的配置包含较多选项。为了先理解当前需要的部分，打开 `tsconfig.json`，把内容替换为：
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "rootDir": "./src",
+    "outDir": "./lib",
+    "types": ["node"],
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}
+```
+
+这个文件告诉 `tsc` 如何编译：
+
+| 配置 | 作用 |
+| --- | --- |
+| `target` | 设置生成的 JavaScript 语法版本 |
+| `module` | 使用 CommonJS 模块格式输出 |
+| `rootDir` | 源码根目录是 `src` |
+| `outDir` | 生成的文件放进 `lib` |
+| `types` | 加载 Node.js 类型声明 |
+| `strict` | 开启严格类型检查 |
+| `skipLibCheck` | 跳过声明文件内部的类型检查 |
+| `include` | 把 `src` 目录中的源码纳入编译范围 |
+
+因此，之后会有这样的对应关系：
+
+```text
+你写的源码：src/cli.ts
+    ↓ pnpm build
+生成的文件：lib/cli.js
+```
+
+平时修改 `src` 中的源码，再重新编译。直接修改 `lib` 中的生成文件，下次编译时会被覆盖。
+
+### 6. 手写 src/cli.ts
+
+打开前面通过 `touch` 创建的 `src/cli.ts`，写入：
+
+```ts
+#!/usr/bin/env node
+
+console.log('我的 lint 工具启动了');
+
+const args = process.argv.slice(2);
+
+console.log('收到的参数：', args);
+```
+
+第一行叫作 shebang：
+
+```text
+#!/usr/bin/env node
+```
+
+当操作系统把这个文件当作可执行程序启动时，它表示使用环境中的 Node.js 运行这个文件。原包的 `cli.ts` 也有这一行。它必须位于文件第一行，前面不要留空行。
+
+这次先通过 `node lib/cli.js` 显式运行，后面通过 `bin` 命令启动时会用到这个声明。
+
+再看这行：
+
+```ts
+const args = process.argv.slice(2);
+```
+
+`process` 是 Node.js 提供的全局对象，不需要自己创建，也不需要导入。`process.argv` 是当前进程的命令参数数组。
+
+假设运行：
+
+```bash
+node lib/cli.js scan --quiet
+```
+
+`process.argv` 的内容大致如下，前两项的具体路径因机器而异：
+
+```js
+[
+  '/某个路径/node',
+  '/某个路径/lib/cli.js',
+  'scan',
+  '--quiet'
+]
+```
+
+前两项分别是 Node.js 和当前脚本的路径。数组的下标从 `0` 开始，`slice(2)` 从第三项开始取，所以 `args` 得到：
+
+```js
+['scan', '--quiet']
+```
+
+这就是工具接收用户命令的起点。
+
+### 7. 编译并验证
+
+先编译：
+
+```bash
+pnpm build
+```
+
+成功后，应该出现 `lib/cli.js`。此时执行：
+
+```bash
+node lib/cli.js scan --quiet
+```
+
+预期输出：
+
+```text
+我的 lint 工具启动了
+收到的参数： [ 'scan', '--quiet' ]
+```
+
+再换一组参数：
+
+```bash
+node lib/cli.js fix
+```
+
+预期输出：
+
+```text
+我的 lint 工具启动了
+收到的参数： [ 'fix' ]
+```
+
+此时 `scan` 和 `fix` 还是普通字符串，程序会打印接收到的参数。下一阶段会引入 Commander，让不同命令调用不同的函数。
+
+不传参数时，也可以正常运行：
+
+```bash
+node lib/cli.js
+```
+
+预期输出：
+
+```text
+我的 lint 工具启动了
+收到的参数： []
+```
+
+完成后，练习项目的主要文件如下：
+
+```text
+my-fe-lint/
+├── lib/
+│   └── cli.js
+├── node_modules/
+├── src/
+│   └── cli.ts
+├── package.json
+├── pnpm-lock.yaml
+└── tsconfig.json
+```
+
+其中 `node_modules` 和锁文件由 pnpm 生成，`lib` 中的文件由 TypeScript 编译生成。以后增加依赖时，使用 `pnpm add` 更新依赖声明和锁文件。
+
+### 8. 亲手改一次再运行
+
+把 `src/cli.ts` 中第一条日志改成你自己的文字，然后重新执行：
+
+```bash
+pnpm build
+node lib/cli.js scan
+```
+
+观察新的文字是否出现。这一步用来确认你理解了源码、编译结果和运行入口之间的关系。
+
+## 五、第一阶段的完成标准
+
+- [ ] 能说明 Node.js 和 TypeScript 分别负责什么。
+- [ ] 能通过 `pnpm init` 和 `pnpm exec tsc --init` 生成项目配置。
+- [ ] 能说明 `src/cli.ts` 和 `lib/cli.js` 的关系。
+- [ ] 能通过 `pnpm build` 生成 `lib/cli.js`。
+- [ ] 能运行程序，看到 `scan`、`--quiet` 等参数。
+- [ ] 修改源码并重新编译后，能看到新的输出。
+- [ ] 知道为什么写了 `bin` 还不能直接运行 `my-fe-lint`。
+
+## 六、常见问题
+
+| 现象 | 优先检查什么 |
+| --- | --- |
+| `node` 或 `pnpm` 提示 command not found | 对应工具是否安装，以及终端是否能找到它 |
+| `pnpm init` 提示 `package.json` 已存在 | 已完成项目初始化，直接核对第 3 步的配置 |
+| `tsc --init` 提示 `tsconfig.json` 已存在 | 跳过配置初始化，直接核对第 5 步的配置 |
+| 安装依赖时下载失败 | 核对网络和 `pnpm config get registry` 显示的 registry 地址，解决下载问题后重试安装 |
+| 找不到 `build` 脚本 | 是否在练习项目目录，以及 `package.json` 是否保存正确 |
+| 构建时提示找不到 `tsc` | 是否已在练习项目中成功安装编译依赖 |
+| TypeScript 不认识 `process` | 是否安装了 `@types/node`，以及 `types` 是否包含 `node` |
+| 运行时找不到 `lib/cli.js` | 是否先成功执行了 `pnpm build` |
+| 修改源码后，运行结果没变化 | 是否重新编译，以及运行的是否是当前项目的文件 |
+| 直接执行 `my-fe-lint` 提示找不到命令 | 目前先用 `node lib/cli.js`，后续学习本地链接 |
+| JSON 文件报语法错误 | 字段名和字符串是否使用双引号，最后一项后面是否多写了逗号 |
+
+## 七、下一阶段从哪里接着写
+
+第一阶段通过后，第二阶段从当前练习项目继续，接入原包使用的 Commander，依次实现：
+
+1. 执行 `node lib/cli.js --help`，输出帮助信息。
+2. 执行 `node lib/cli.js scan`，调用扫描函数。
+3. 执行 `node lib/cli.js fix`，调用修复函数。
+4. 把扫描函数拆到 `src/actions/scan.ts`，理解入口文件与功能模块如何配合。
+
+继续学习时，可以提供这份文档和当前练习代码，并说明已经完成哪一步、实际输出是什么、哪里不理解。这样就能从当前进度继续增加功能。
+
+## 八、本篇流程的验证范围
+
+第一阶段已在临时目录中按步骤验证：项目初始化、安装编译依赖、生成 TypeScript 配置、写入入口代码、编译运行，以及修改源码后重新编译。
+
+编译和运行验证使用 Node.js 22.22.2、pnpm 10.33.4 和 TypeScript 5.9.3，`scan --quiet`、`fix` 和不传参数三种情况下的输出都与本篇一致。
+
+阶段 2 至阶段 7 目前是学习路线，具体操作会在后续阶段展开。

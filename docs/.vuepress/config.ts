@@ -42,7 +42,10 @@ export default defineConfig4CustomTheme({
       },
       {
         text: '脚手架',
-        items: [{ text: 'encode-fe-lint', link: '/cli/encode-fe-lint.md' }],
+        items: [
+          { text: 'encode-fe-lint', link: '/cli/encode-fe-lint.md' },
+          { text: '手写 encode-fe-lint', link: '/cli/encode-fe-lint-handbook.md' },
+        ],
       },
     ],
     sidebar: [
@@ -100,7 +103,10 @@ export default defineConfig4CustomTheme({
       },
       {
         title: '脚手架',
-        children: [{ title: 'encode-fe-lint', path: '/cli/encode-fe-lint.md' }],
+        children: [
+          { title: 'encode-fe-lint', path: '/cli/encode-fe-lint.md' },
+          { title: '手写 encode-fe-lint', path: '/cli/encode-fe-lint-handbook.md' },
+        ],
       },
     ],
     logo: '/img/logo.png',
