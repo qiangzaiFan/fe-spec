@@ -104,6 +104,20 @@ Node.js 负责运行 JavaScript，pnpm 负责安装依赖和执行 `package.json
 
 下面的步骤按顺序执行。命令执行失败时，先根据报错解决当前问题，成功后再继续下一步。
 
+**第 2 至第 6 步完成后，再到第 7 步执行 `pnpm build`。** 前面介绍 `build` 字段时，是解释它的作用；当前还需要安装依赖、生成配置、编写源码。
+
+这些命令各自负责不同的事情：
+
+| 操作 | 结果 | 是否生成 `tsconfig.json` |
+| --- | --- | --- |
+| `pnpm init` | 初始化 `package.json` | 否 |
+| `pnpm add -D typescript@5 @types/node@22` | 安装编译依赖 | 否 |
+| `pnpm exec tsc --init` | 生成 TypeScript 编译配置 | 是 |
+| 手写并保存 `src/cli.ts` | 准备入口源码 | 否 |
+| `pnpm build` | 按配置编译源码，生成 `lib/cli.js` | 否 |
+
+**安装 TypeScript 不会自动生成 `tsconfig.json`，构建命令也不会替你创建它。** 生成并保存编译配置是一个必须完成的步骤。
+
 ### 2. 用命令初始化练习项目
 
 练习项目统一命名为 `my-encode-fe-lint`，放在当前仓库的 `packages/my-encode-fe-lint` 中。它会作为子包加入仓库已有的 pnpm workspace。
@@ -175,7 +189,7 @@ my-encode-fe-lint/
 | `private` | 设为 `true` 后，npm 会阻止发布这个练习包 |
 | `type` | 声明生成的 JavaScript 使用 CommonJS 模块格式，与原包保持一致 |
 | `bin` | 声明安装或链接这个包后，`my-encode-fe-lint` 命令应该执行哪个文件 |
-| `scripts.build` | 执行 `pnpm build` 时，运行 TypeScript 编译器 `tsc` |
+| `scripts.build` | 声明构建命令的内容是 `tsc`；到第 7 步再执行 `pnpm build` |
 
 **写了 `bin`，终端里还不能立即使用 `my-encode-fe-lint` 命令。** 它只是声明命令和文件的对应关系，后面学习本地链接时再让它生效。
 
@@ -202,11 +216,19 @@ pnpm add -D typescript@5 @types/node@22
 
 安装后，当前包的 `package.json` 中会新增或更新 `devDependencies`，并生成包内的依赖链接。因为项目位于 pnpm workspace 中，安装还会更新仓库根目录的 `pnpm-lock.yaml`。保留这些自动生成的内容。如果你已经安装过相应依赖，可以核对版本后继续第 5 步。
 
-通过 `pnpm build` 执行脚本时，pnpm 会把当前项目依赖提供的命令加入查找范围，因此可以直接找到本地安装的 `tsc`。
+依赖安装成功后，继续第 5 步生成编译配置。此时先不执行 `pnpm build`。
 
-### 5. 初始化并调整 tsconfig.json
+### 5. 生成并保存 tsconfig.json（必须完成）
 
-安装 TypeScript 后，执行下面的命令。如果当前目录已经有 `tsconfig.json`，跳过这条初始化命令，直接核对后面的配置。
+先确认终端仍在 `packages/my-encode-fe-lint` 中：
+
+```bash
+pwd
+```
+
+`pwd` 输出的路径应以 `/packages/my-encode-fe-lint` 结尾。如果当前位置不对，先进入练习项目。
+
+确认路径后，执行生成命令。如果该目录已经有 `tsconfig.json`，跳过这条命令，继续核对并保存本步骤的配置。
 
 ```bash
 pnpm exec tsc --init
@@ -214,7 +236,13 @@ pnpm exec tsc --init
 
 `pnpm exec` 用来运行当前项目依赖提供的命令。这里执行 TypeScript 的 `tsc --init`，在当前目录生成 `tsconfig.json`。
 
-生成的配置包含较多选项。为了先理解当前需要的部分，打开 `tsconfig.json`，把内容替换为：
+命令成功后，应看到包含下面文字的提示：
+
+```text
+Created a new tsconfig.json
+```
+
+生成的配置包含较多选项。为了先理解当前需要的部分，打开 **`packages/my-encode-fe-lint/tsconfig.json`**，把内容替换为下面的配置并保存：
 
 ```json
 {
@@ -230,6 +258,30 @@ pnpm exec tsc --init
   "include": ["src"]
 }
 ```
+
+保存后，在练习项目目录执行：
+
+```bash
+ls tsconfig.json
+```
+
+预期输出：
+
+```text
+tsconfig.json
+```
+
+此时项目中应当有：
+
+```text
+my-encode-fe-lint/
+├── package.json
+├── tsconfig.json
+└── src/
+    └── cli.ts
+```
+
+如果提示找不到文件，先核对当前路径以及文件是否已保存，确认它存在后再继续第 6 步。
 
 这个文件告诉 `tsc` 如何编译：
 
@@ -313,11 +365,19 @@ node lib/cli.js scan --quiet
 
 ### 7. 编译并验证
 
-先编译：
+先确认第 5 步的 `tsconfig.json` 已保存，第 6 步的代码已写入并保存到 `src/cli.ts`。终端仍在 `packages/my-encode-fe-lint`，执行：
+
+```bash
+ls package.json tsconfig.json src/cli.ts
+```
+
+三个文件都应存在。确认后，再执行本阶段的第一次构建：
 
 ```bash
 pnpm build
 ```
+
+这条命令会运行 `package.json` 中的 `scripts.build`，也就是 `tsc`。pnpm 会让脚本找到本地安装的 TypeScript 编译器，编译器再读取 `tsconfig.json`，把 `src` 下的源码编译到 `lib`。
 
 成功后，应该出现 `lib/cli.js`。此时执行：
 
@@ -409,9 +469,11 @@ node lib/cli.js scan
 | 安装依赖时下载失败 | 核对网络和 `pnpm config get registry` 显示的 registry 地址，解决下载问题后重试安装 |
 | 找不到 `build` 脚本 | 是否在练习项目目录，以及 `package.json` 是否保存正确 |
 | 构建时提示找不到 `tsc` | 是否已在练习项目中成功安装编译依赖 |
+| 构建时只打印 TypeScript 帮助信息，最后显示退出码 1 | 当前目录是否缺少 `tsconfig.json`；先完成第 5 步，再编译 |
 | TypeScript 不认识 `process` | 是否安装了 `@types/node`，以及 `types` 是否包含 `node` |
 | 运行时找不到 `lib/cli.js` | 是否先成功执行了 `pnpm build` |
 | 修改源码后，运行结果没变化 | 是否重新编译，以及运行的是否是当前项目的文件 |
+| 构建成功，但运行后没有任何输出 | `src/cli.ts` 是否仍为空文件；先完成第 6 步，再重新编译 |
 | 直接执行 `my-encode-fe-lint` 提示找不到命令 | 目前先用 `node lib/cli.js`，后续学习本地链接 |
 | 安装子包依赖后，仓库根目录的锁文件有变化 | 当前项目属于 pnpm workspace，子包共用根目录的锁文件 |
 | JSON 文件报语法错误 | 字段名和字符串是否使用双引号，最后一项后面是否多写了逗号 |
