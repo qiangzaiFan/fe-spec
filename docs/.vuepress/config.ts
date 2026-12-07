@@ -121,7 +121,7 @@ export default defineConfig4CustomTheme({
 
     extendFrontmatter: {
       author: {
-        name: '澄怀',
+        name: '强仔',
         link: 'https://github.com/encode-studio-fe-web/fe-sepc',
       },
     },

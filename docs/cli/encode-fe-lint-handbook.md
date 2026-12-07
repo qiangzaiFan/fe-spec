@@ -106,11 +106,19 @@ Node.js 负责运行 JavaScript，pnpm 负责安装依赖和执行 `package.json
 
 ### 2. 用命令初始化练习项目
 
-第一次练习时，在 `fe-spec-project` 仓库根目录的终端执行下面的命令。如果之前已经完成本步骤，进入已有的 `my-fe-lint` 目录，核对文件后从第 3 步继续，跳过 `pnpm init`。
+练习项目统一命名为 `my-encode-fe-lint`，放在当前仓库的 `packages/my-encode-fe-lint` 中。它会作为子包加入仓库已有的 pnpm workspace。
+
+你已经创建了这个项目，从 `fe-spec-project` 仓库根目录执行下面的命令，进入项目后从第 3 步继续：
 
 ```bash
-mkdir -p ../my-fe-lint
-cd ../my-fe-lint
+cd packages/my-encode-fe-lint
+```
+
+如果从零创建，在仓库根目录按顺序执行：
+
+```bash
+mkdir -p packages/my-encode-fe-lint
+cd packages/my-encode-fe-lint
 pnpm init
 mkdir -p src
 touch src/cli.ts
@@ -118,20 +126,20 @@ touch src/cli.ts
 
 逐条理解这些命令：
 
-- `mkdir -p ../my-fe-lint`：在原仓库旁边创建练习目录，`..` 表示上一级目录。
-- `cd ../my-fe-lint`：进入练习目录。
+- `mkdir -p packages/my-encode-fe-lint`：在仓库的 `packages` 下创建练习目录。
+- `cd packages/my-encode-fe-lint`：进入练习目录。
 - `pnpm init`：初始化 npm 项目，在当前目录生成 `package.json`。
 - `mkdir -p src`：创建源码目录。
 - `touch src/cli.ts`：创建一个空的命令行入口文件，稍后再写代码。
 
-后面的命令都在 `my-fe-lint` 中执行，文件也都写在这个目录里。
+后面的命令都在 `packages/my-encode-fe-lint` 中执行，源码和包配置也都写在这个目录里。pnpm 管理的 workspace 锁文件位于仓库根目录。
 
 切换目录后，可以执行 `pwd` 确认当前位置，并再次执行 `node -v`、`pnpm -v`，确认练习目录中使用的开发环境。
 
 执行后，目录结构应该是：
 
 ```text
-my-fe-lint/
+my-encode-fe-lint/
 ├── package.json
 └── src/
     └── cli.ts
@@ -141,16 +149,16 @@ my-fe-lint/
 
 ### 3. 调整生成的 package.json
 
-打开 `pnpm init` 生成的 `package.json`，把内容调整为：
+打开 `pnpm init` 生成的 `package.json`，按下面的示例核对 `name`、`private`、`type`、`bin` 和 `scripts.build`。已有的版本、其他字段和已安装的依赖保留。
 
 ```json
 {
-  "name": "my-fe-lint",
+  "name": "my-encode-fe-lint",
   "version": "0.0.1",
   "private": true,
   "type": "commonjs",
   "bin": {
-    "my-fe-lint": "./lib/cli.js"
+    "my-encode-fe-lint": "./lib/cli.js"
   },
   "scripts": {
     "build": "tsc"
@@ -166,12 +174,14 @@ my-fe-lint/
 | `version` | 当前包的版本 |
 | `private` | 设为 `true` 后，npm 会阻止发布这个练习包 |
 | `type` | 声明生成的 JavaScript 使用 CommonJS 模块格式，与原包保持一致 |
-| `bin` | 声明安装或链接这个包后，`my-fe-lint` 命令应该执行哪个文件 |
+| `bin` | 声明安装或链接这个包后，`my-encode-fe-lint` 命令应该执行哪个文件 |
 | `scripts.build` | 执行 `pnpm build` 时，运行 TypeScript 编译器 `tsc` |
 
-**写了 `bin`，终端里还不能立即使用 `my-fe-lint` 命令。** 它只是声明命令和文件的对应关系，后面学习本地链接时再让它生效。
+**写了 `bin`，终端里还不能立即使用 `my-encode-fe-lint` 命令。** 它只是声明命令和文件的对应关系，后面学习本地链接时再让它生效。
 
 这里的 `lib/cli.js` 暂时不存在，会在编译时生成。
+
+`bin` 中的命令名是 `my-encode-fe-lint`；文件路径指向编译生成的 `.js` 文件，写为 `./lib/cli.js`。
 
 ### 4. 安装编译依赖
 
@@ -190,7 +200,7 @@ pnpm add -D typescript@5 @types/node@22
 
 `@types/node` 只提供类型信息，真正运行代码的是 Node.js。
 
-安装后会出现 `node_modules`、`pnpm-lock.yaml`，并且 `package.json` 中会新增 `devDependencies`。保留这些自动生成的内容。
+安装后，当前包的 `package.json` 中会新增或更新 `devDependencies`，并生成包内的依赖链接。因为项目位于 pnpm workspace 中，安装还会更新仓库根目录的 `pnpm-lock.yaml`。保留这些自动生成的内容。如果你已经安装过相应依赖，可以核对版本后继续第 5 步。
 
 通过 `pnpm build` 执行脚本时，pnpm 会把当前项目依赖提供的命令加入查找范围，因此可以直接找到本地安装的 `tsc`。
 
@@ -350,18 +360,20 @@ node lib/cli.js
 收到的参数： []
 ```
 
-完成后，练习项目的主要文件如下：
+完成后，从仓库根目录看，主要文件如下：
 
 ```text
-my-fe-lint/
-├── lib/
-│   └── cli.js
-├── node_modules/
-├── src/
-│   └── cli.ts
-├── package.json
+fe-spec-project/
 ├── pnpm-lock.yaml
-└── tsconfig.json
+└── packages/
+    └── my-encode-fe-lint/
+        ├── lib/
+        │   └── cli.js
+        ├── node_modules/
+        ├── src/
+        │   └── cli.ts
+        ├── package.json
+        └── tsconfig.json
 ```
 
 其中 `node_modules` 和锁文件由 pnpm 生成，`lib` 中的文件由 TypeScript 编译生成。以后增加依赖时，使用 `pnpm add` 更新依赖声明和锁文件。
@@ -385,7 +397,7 @@ node lib/cli.js scan
 - [ ] 能通过 `pnpm build` 生成 `lib/cli.js`。
 - [ ] 能运行程序，看到 `scan`、`--quiet` 等参数。
 - [ ] 修改源码并重新编译后，能看到新的输出。
-- [ ] 知道为什么写了 `bin` 还不能直接运行 `my-fe-lint`。
+- [ ] 知道为什么写了 `bin` 还不能直接运行 `my-encode-fe-lint`。
 
 ## 六、常见问题
 
@@ -400,7 +412,8 @@ node lib/cli.js scan
 | TypeScript 不认识 `process` | 是否安装了 `@types/node`，以及 `types` 是否包含 `node` |
 | 运行时找不到 `lib/cli.js` | 是否先成功执行了 `pnpm build` |
 | 修改源码后，运行结果没变化 | 是否重新编译，以及运行的是否是当前项目的文件 |
-| 直接执行 `my-fe-lint` 提示找不到命令 | 目前先用 `node lib/cli.js`，后续学习本地链接 |
+| 直接执行 `my-encode-fe-lint` 提示找不到命令 | 目前先用 `node lib/cli.js`，后续学习本地链接 |
+| 安装子包依赖后，仓库根目录的锁文件有变化 | 当前项目属于 pnpm workspace，子包共用根目录的锁文件 |
 | JSON 文件报语法错误 | 字段名和字符串是否使用双引号，最后一项后面是否多写了逗号 |
 
 ## 七、下一阶段从哪里接着写
