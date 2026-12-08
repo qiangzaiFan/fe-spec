@@ -45,6 +45,7 @@ export default defineConfig4CustomTheme({
         items: [
           { text: 'encode-fe-lint', link: '/cli/encode-fe-lint.md' },
           { text: '手写 encode-fe-lint', link: '/cli/encode-fe-lint-handbook.md' },
+          { text: '手写 encode-fe-lint：阶段 2', link: '/cli/encode-fe-lint-handbook-stage-2.md' },
         ],
       },
     ],
@@ -106,6 +107,7 @@ export default defineConfig4CustomTheme({
         children: [
           { title: 'encode-fe-lint', path: '/cli/encode-fe-lint.md' },
           { title: '手写 encode-fe-lint', path: '/cli/encode-fe-lint-handbook.md' },
+          { title: '手写 encode-fe-lint：阶段 2', path: '/cli/encode-fe-lint-handbook-stage-2.md' },
         ],
       },
     ],

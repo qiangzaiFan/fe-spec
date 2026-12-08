@@ -1,5 +1,29 @@
 #!/user/bin/env node
-console.log('我的 lint 工具启动了');
-const args =process.argv.slice(0)
 
-console.log('收到的参数：', args);
+import {program} from 'commander'
+import scan from './acitons/scan'
+program.name("my-encode-fe-lint").description("前端代码规范").version("1.0.0")
+
+program.command("scan").description("扫描代码规范问题")
+.option("-q,--quiet","仅报告错误信息")
+.action((cmd:any)=>{
+    scan({
+        fix:false,
+        quiet:Boolean(cmd.quiet)
+    })
+    // console.log("执行扫描命令");
+    // console.log("仅报告错误：",Boolean(cmd.quiet));
+    
+})
+
+program.command("fix").description("修复代码规范问题").action(()=>{
+    // console.log("执行修复命令");
+    scan({
+        fix:true,
+        quiet:false
+    })
+    
+})
+
+program.parse(process.argv)
+
