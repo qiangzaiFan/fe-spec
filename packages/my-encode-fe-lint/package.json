@@ -16,10 +16,12 @@
   "license": "ISC",
   "packageManager": "pnpm@10.33.4",
   "devDependencies": {
+    "@types/eslint": "8.56.12",
     "@types/node": "^22.20.7",
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "commander": "6.2.1"
+    "commander": "6.2.1",
+    "eslint": "8.57.1"
   }
 }

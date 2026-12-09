@@ -479,7 +479,7 @@ program.parse(process.argv);
 
 ## 11. 下一阶段从哪里继续
 
-第三阶段在 `src/actions/scan.ts` 中接入 ESLint，先检查一个明确指定的 JavaScript 文件，再读取真实的错误数量和检查结果。第二阶段建立的命令入口继续使用。
+第三阶段在 `src/actions/scan.ts` 中接入 ESLint，先检查一个明确指定的 JavaScript 文件，再读取真实的错误数量和检查结果。继续阅读[第三阶段：用 ESLint 检查一个文件](./encode-fe-lint-handbook-stage-3.md)。
 
 ## 12. 本篇示例的验证范围
 
