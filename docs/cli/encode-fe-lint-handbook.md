@@ -69,7 +69,7 @@ encode-fe-lint scan
 
 每一阶段都应该有一个能够独立运行的结果。遇到陌生概念时，先理解当前用到的部分。
 
-本篇展开第一阶段。后续已展开的教程依次为 [第二阶段：解析命令](./encode-fe-lint-handbook-stage-2.md)、[第三阶段：用 ESLint 检查一个文件](./encode-fe-lint-handbook-stage-3.md)、[第四阶段：扫描目录与自动修复](./encode-fe-lint-handbook-stage-4.md)。阶段 5 至阶段 7 是后续学习路线。
+本篇展开第一阶段。后续教程依次为 [第二阶段：解析命令](./encode-fe-lint-handbook-stage-2.md)、[第三阶段：用 ESLint 检查一个文件](./encode-fe-lint-handbook-stage-3.md)、[第四阶段：扫描目录与自动修复](./encode-fe-lint-handbook-stage-4.md)、[第五阶段：配置与多工具检查](./encode-fe-lint-handbook-stage-5.md)、[第六阶段：初始化项目](./encode-fe-lint-handbook-stage-6.md)和[第七阶段：Git 提交检查和本地打包](./encode-fe-lint-handbook-stage-7.md)。
 
 ## 三、需要时去哪里对照源码
 
@@ -538,4 +538,4 @@ node lib/cli.js scan
 
 编译和运行验证使用 Node.js 22.22.2、pnpm 10.33.4 和 TypeScript 5.9.3，`scan --quiet`、`fix` 和不传参数三种情况下的输出都与本篇一致。
 
-第二至第四阶段的具体操作见对应文档；阶段 5 至阶段 7 目前是学习路线。
+第二至第七阶段的具体操作见各阶段文档。
